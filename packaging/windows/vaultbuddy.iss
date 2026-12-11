@@ -40,8 +40,8 @@ MinVersion=10.0
 Source: "{#Payload}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Registry]
-; Append this install to the user PATH. uninsneveruninstall avoids restoring a stale PATH snapshot.
-Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Check: NeedsAddPath('{app}'); Flags: uninsneveruninstall
+; Append this install to the user PATH. Uninstall removes only that directory, in the [Code] section.
+Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Check: NeedsAddPath('{app}')
 
 [Code]
 function NeedsAddPath(Param: string): Boolean;

@@ -1,6 +1,6 @@
 {
   "name": "vaultbuddy",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Encrypted buddy backups for Bitwarden and Vaultwarden vaults \u2014 back up to a friend's NAS, or drop into a HexOS Buddy Backup folder.",
   "license": "GPL-3.0-only",
   "type": "module",

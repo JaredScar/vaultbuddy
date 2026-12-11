@@ -26,7 +26,7 @@ import { RateLimiter } from "./ratelimit.js";
 import { groupHex, loadOrCreateTls } from "../cert.js";
 import { log } from "../log.js";
 
-export const VERSION = "0.2.0";
+export const VERSION = "0.2.1";
 const ID_RE = /^[A-Za-z0-9._-]{1,100}$/;
 
 interface BuddySnapshot { id: string; size: number; sha256: string; receivedAt: string }
