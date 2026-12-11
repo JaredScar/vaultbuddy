@@ -58,9 +58,11 @@ jobs:
           Start-Process -FilePath $exe.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait
           $cmd = Join-Path $env:LOCALAPPDATA "Programs\VaultBuddy\vaultbuddy.cmd"
           $out = cmd /c "`"$cmd`" help"
-          if ($LASTEXITCODE -ne 0) { throw "vaultbuddy help exited $LASTEXITCODE`n$out" }
-          if ($out -notmatch "VaultBuddy") { throw "help output did not mention VaultBuddy`n$out" }
-          Write-Host $out
+          $code = $LASTEXITCODE
+          $text = $out | Out-String
+          Write-Host $text
+          if ($code -ne 0) { throw "vaultbuddy help exited $code" }
+          if ($text -notmatch "VaultBuddy") { throw "help output did not mention VaultBuddy" }
       - uses: actions/upload-artifact@v4
         with:
           name: installer-windows
