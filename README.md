@@ -47,6 +47,15 @@ docker compose up -d
 
 Set `BW_CLIENTID`, `BW_CLIENTSECRET` (Web vault → Settings → Security → Keys → *View API key*) and `BW_PASSWORD` in the container environment. Secrets never go in the config file. Each of those names also accepts a `_FILE` variant (`BW_PASSWORD_FILE=/run/secrets/bw_password`) for Docker secrets; the file wins when both are set.
 
+### Windows or Debian installer
+
+[GitHub Releases](https://github.com/JaredScar/vaultbuddy/releases) are built by Actions when a version tag is pushed. The installers bundle Node.js. They do not include the Bitwarden `bw` CLI; the container image does.
+
+- **Windows x64:** run `VaultBuddy-Setup-<version>-win-x64.exe`. It adds `vaultbuddy` to your user PATH. The file is not code-signed, so SmartScreen may ask you to keep it. Open a new terminal afterward.
+- **Debian / Ubuntu:** `sudo apt install ./vaultbuddy_<version>_amd64.deb` (the `arm64` package is for ARM).
+
+The NAS image is `ghcr.io/jaredscar/vaultbuddy`. Compose files for TrueNAS, HexOS, Unraid, Synology, and UGREEN are in `packaging/`.
+
 ### Pair with a buddy
 
 On **their** NAS (the one that will store your backups):

@@ -6,3 +6,4 @@ vaultbuddy.json
 config/
 data/
 .env
+build/

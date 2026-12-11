@@ -1,0 +1,174 @@
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22.24.0"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Tag matches package.json
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg=$(node -p "require('./package.json').version")
+          test "$tag" = "$pkg"
+      - run: npm test
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm prune --omit=dev
+      - run: node packaging/assemble.mjs --runtime win-x64 --out build/payload
+      - name: Install Inno Setup 6.4.1
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/jrsoftware/issrc/releases/download/is-6_4_1/innosetup-6.4.1.exe" -OutFile "$env:RUNNER_TEMP\innosetup.exe"
+          Start-Process -FilePath "$env:RUNNER_TEMP\innosetup.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/SP-" -Wait
+      - name: Compile installer
+        shell: pwsh
+        run: |
+          $ver = node -p "require('./package.json').version"
+          $payload = (Resolve-Path "build\payload").Path
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$ver" "/DPayload=$payload" "packaging\windows\vaultbuddy.iss"
+      - name: Silent install and run help
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem "build\VaultBuddy-Setup-*-win-x64.exe" | Select-Object -First 1
+          Start-Process -FilePath $exe.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait
+          $cmd = Join-Path $env:LOCALAPPDATA "Programs\VaultBuddy\vaultbuddy.cmd"
+          $out = cmd /c "`"$cmd`" help"
+          if ($LASTEXITCODE -ne 0) { throw "vaultbuddy help exited $LASTEXITCODE`n$out" }
+          if ($out -notmatch "VaultBuddy") { throw "help output did not mention VaultBuddy`n$out" }
+          Write-Host $out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-windows
+          path: build/VaultBuddy-Setup-*-win-x64.exe
+          if-no-files-found: error
+
+  linux:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runtime: linux-x64
+            debarch: amd64
+            smoke: true
+          - runtime: linux-arm64
+            debarch: arm64
+            smoke: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm prune --omit=dev
+      - run: node packaging/assemble.mjs --runtime ${{ matrix.runtime }} --out build/payload
+      - run: bash packaging/linux/build-deb.sh ${{ matrix.debarch }} build/payload build
+      - name: Install the amd64 package and run help
+        if: matrix.smoke
+        run: |
+          sudo dpkg -i build/vaultbuddy_*.deb
+          vaultbuddy help | grep -q VaultBuddy
+      - name: Check the arm64 binary without executing it
+        if: ${{ !matrix.smoke }}
+        run: |
+          file build/payload/node | grep -E 'ARM|aarch64'
+          dpkg-deb --info build/vaultbuddy_*.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-linux-${{ matrix.debarch }}
+          path: build/vaultbuddy_*.deb
+          if-no-files-found: error
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: names
+        run: |
+          image="ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          ver="${GITHUB_REF_NAME#v}"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "ver=$ver" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.names.outputs.image }}:${{ steps.names.outputs.ver }}
+            ${{ steps.names.outputs.image }}:latest
+      - name: Make the package public
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api --method PATCH "/user/packages/container/vaultbuddy" -f visibility=public \
+            || echo "Package visibility was not changed. The image may stay private until it is set public on the package page."
+
+  publish:
+    needs: [windows, linux, image]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installer-*
+          merge-multiple: true
+          path: release
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          image="ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          gh release create "$GITHUB_REF_NAME" release/* \
+            --title "VaultBuddy $ver" \
+            --notes "$(cat <<EOF
+          ## Install
+
+          **Windows x64:** \`VaultBuddy-Setup-${ver}-win-x64.exe\` installs \`vaultbuddy\` for the current user and bundles Node.js ${NODE_VERSION}. The installer is not code-signed, so Windows SmartScreen may ask you to keep the file. Open a new terminal afterward.
+
+          **Debian and Ubuntu:** \`sudo apt install ./vaultbuddy_${ver}_amd64.deb\` (use the \`arm64\` package on ARM).
+
+          **NAS:** \`docker pull ${image}:${ver}\`. Compose files for TrueNAS, HexOS, Unraid, Synology, and UGREEN are in \`packaging/\`. That image includes the pinned Bitwarden CLI. The Windows and Debian installers do not; install \`bw\` (and \`bws\`, for Secrets Manager) on \`PATH\` if you use those sources outside Docker.
+
+          This is ${ver}. It has not been run against a live bitwarden.com or Vaultwarden account in CI, and the cryptography has not had a third-party review.
+          EOF
+          )"

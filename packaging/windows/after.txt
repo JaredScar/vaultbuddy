@@ -1,0 +1,11 @@
+VaultBuddy is installed for your user and added to your PATH.
+
+Open a new terminal and run:
+
+    vaultbuddy help
+
+This setup program bundles Node.js. It does not include the Bitwarden bw CLI.
+The Docker image (ghcr.io/jaredscar/vaultbuddy) includes bw. Install bw yourself
+if you use a bitwarden-cli source outside Docker.
+
+The installer is not code-signed. That is expected for this build.

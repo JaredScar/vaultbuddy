@@ -15,6 +15,7 @@ Everything in the v0.1 MVP, plus the follow-ups that can be done in the repo:
 - [x] Optional pinned self-signed TLS. Tailscale/WireGuard stays the NAT path; there is no bundled relay
 - [x] Sources: official self-hosted Bitwarden (newest MSSQL `.BAK` plus bwdata files, optional `/backup-db.sh`) and Secrets Manager via `bws`
 - [x] Fuzz test on the snapshot parser, and a rate limit on every peer endpoint
+- [x] GitHub Actions release: Windows setup program, Debian packages (amd64 and arm64), and a GHCR image
 
 ## Still needs a person
 1. **Live vaults.** Run a backup against a real bitwarden.com (or bitwarden.eu) account and against Vaultwarden 1.3x. The Dockerfile pin is the CLI version the code is written for, not a certification of those servers.

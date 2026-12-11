@@ -1,6 +1,6 @@
 # VaultBuddy packaging
 
-These files are the install presets. Publishing them into the TrueNAS, HexOS, Unraid, or Synology catalogs is a separate step that needs an account on each catalog.
+GitHub Actions (`.github/workflows/release.yml`) builds the Windows setup program and the Debian packages on a version tag, and publishes `ghcr.io/jaredscar/vaultbuddy`. The compose files below are the NAS install presets. Publishing them into the TrueNAS, HexOS, Unraid, or Synology catalogs is a separate step that needs an account on each catalog.
 
 Build the image from the repository root first: `docker compose build` (or `docker build -t vaultbuddy:latest .`).
 
