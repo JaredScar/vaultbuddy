@@ -1,0 +1,23 @@
+# Synology Container Manager — Project → Create → from this compose file.
+# Build or load vaultbuddy:latest before starting the project.
+services:
+  vaultbuddy:
+    image: vaultbuddy:latest
+    container_name: vaultbuddy
+    restart: unless-stopped
+    ports:
+      - "7787:7787"
+      - "127.0.0.1:7788:7788"
+    environment:
+      TZ: America/New_York
+      BW_CLIENTID: ${BW_CLIENTID:-}
+      BW_CLIENTSECRET: ${BW_CLIENTSECRET:-}
+      BW_PASSWORD: ${BW_PASSWORD:-}
+    volumes:
+      - /volume1/docker/vaultbuddy/config:/config
+      - /volume1/docker/vaultbuddy/data:/data
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+    read_only: true
+    security_opt:
+      - no-new-privileges:true

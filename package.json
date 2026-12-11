@@ -1,0 +1,27 @@
+{
+  "name": "vaultbuddy",
+  "version": "0.2.0",
+  "description": "Encrypted buddy backups for Bitwarden and Vaultwarden vaults \u2014 back up to a friend's NAS, or drop into a HexOS Buddy Backup folder.",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "bin": {
+    "vaultbuddy": "dist/cli.js"
+  },
+  "main": "dist/cli.js",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && tsc -p tsconfig.test.json && node --no-warnings --test --test-concurrency=1 \"dist-test/test/*.test.js\"",
+    "start": "node --no-warnings dist/cli.js daemon"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "tar": "^7.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

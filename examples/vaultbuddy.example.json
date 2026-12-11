@@ -1,0 +1,36 @@
+{
+  "name": "jared-nas",
+  "dataDir": "/data",
+
+  "listen": { "host": "0.0.0.0", "port": 7787, "publicUrl": "http://jared-nas.tailnet-1234.ts.net:7787" },
+  "dashboard": { "host": "0.0.0.0", "port": 7788, "enabled": true },
+
+  "sources": [
+    {
+      "type": "bitwarden-cli",
+      "name": "personal",
+      "server": "https://vault.bitwarden.com",
+      "clientIdEnv": "BW_CLIENTID",
+      "clientSecretEnv": "BW_CLIENTSECRET",
+      "passwordEnv": "BW_PASSWORD",
+      "organizationIds": [],
+      "includeAttachments": true
+    },
+    {
+      "type": "vaultwarden-data",
+      "name": "vaultwarden",
+      "path": "/vw-data"
+    }
+  ],
+
+  "targets": [
+    { "type": "folder", "path": "/targets/hexos-buddy" }
+  ],
+
+  "schedule": { "backupAt": "03:15", "verifyWeekday": 0 },
+  "retention": { "keepLast": 7, "keepDaily": 14, "keepWeekly": 8, "keepMonthly": 12 },
+
+  "receiver": { "enabled": true, "appendOnlyDays": 7, "defaultQuotaMB": 1024, "maxUploadMB": 2048 },
+
+  "notify": { "webhookUrl": "https://discord.com/api/webhooks/…", "onSuccess": false }
+}

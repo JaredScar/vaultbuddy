@@ -1,0 +1,34 @@
+# VaultBuddy — works as a custom app on HexOS / TrueNAS SCALE ("Install via YAML"),
+# Unraid (Compose Manager), Synology Container Manager, or plain Docker.
+services:
+  vaultbuddy:
+    build: .
+    image: vaultbuddy:latest
+    container_name: vaultbuddy
+    restart: unless-stopped
+    ports:
+      - "7787:7787"            # buddy endpoint — only needed if friends back up to you
+      - "127.0.0.1:7788:7788"  # dashboard (set dashboard.host to 0.0.0.0 in config + a token for LAN access)
+    environment:
+      TZ: America/New_York
+      # Bitwarden API key (Web vault → Settings → Security → Keys → View API key) + master password.
+      # Prefer Docker secrets: set BW_CLIENTID_FILE, BW_CLIENTSECRET_FILE, BW_PASSWORD_FILE
+      # (and BWS_ACCESS_TOKEN_FILE for Secrets Manager) to a file path instead of these.
+      BW_CLIENTID: ${BW_CLIENTID:-}
+      BW_CLIENTSECRET: ${BW_CLIENTSECRET:-}
+      BW_PASSWORD: ${BW_PASSWORD:-}
+      # VAULTBUDDY_DASHBOARD_TOKEN: change-me
+      # VAULTBUDDY_LOG: debug
+    volumes:
+      - ./config:/config                 # vaultbuddy.json
+      - ./data:/data                     # keys, state, and buddies' encrypted snapshots
+      # Folder target: e.g. a HexOS encrypted folder that's in a Buddy Backup relationship
+      # - /mnt/pool/Backups/vaultbuddy:/targets/hexos-buddy
+      # Vaultwarden source (not :ro — SQLite needs the -shm file to take a safe online copy;
+      # VaultBuddy only reads):
+      # - /mnt/pool/apps/vaultwarden/data:/vw-data
+    tmpfs:
+      - /tmp:size=512m,mode=1777         # plaintext staging never touches disk
+    read_only: true
+    security_opt:
+      - no-new-privileges:true

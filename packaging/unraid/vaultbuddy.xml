@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>VaultBuddy</Name>
+  <Repository>vaultbuddy:latest</Repository>
+  <Registry/>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support/>
+  <Project/>
+  <Overview>Encrypted buddy backups for Bitwarden and Vaultwarden. Build vaultbuddy:latest from the repo before installing, or change Repository to an image you publish. Unofficial; not affiliated with Bitwarden, Inc.</Overview>
+  <Category>Backup: Security:</Category>
+  <WebUI>http://[IP]:[PORT:7788]/</WebUI>
+  <TemplateURL/>
+  <Icon/>
+  <ExtraParams>--read-only --tmpfs /tmp:size=512m,mode=1777</ExtraParams>
+  <PostArgs>daemon</PostArgs>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Config Name="Buddy port" Target="7787" Default="7787" Mode="tcp" Description="Port friends use to store backups on you" Type="Port" Display="always" Required="true" Mask="false">7787</Config>
+  <Config Name="Dashboard" Target="7788" Default="7788" Mode="tcp" Description="Local status, invite, and restore UI" Type="Port" Display="always" Required="false" Mask="false">7788</Config>
+  <Config Name="Config" Target="/config" Default="/mnt/user/appdata/vaultbuddy/config" Mode="rw" Description="vaultbuddy.json" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/vaultbuddy/config</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/vaultbuddy/data" Mode="rw" Description="Keys, state, and buddies' encrypted snapshots" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/vaultbuddy/data</Config>
+  <Config Name="BW_CLIENTID" Target="BW_CLIENTID" Default="" Mode="" Description="Bitwarden API client id" Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="BW_CLIENTSECRET" Target="BW_CLIENTSECRET" Default="" Mode="" Description="Bitwarden API client secret" Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="BW_PASSWORD" Target="BW_PASSWORD" Default="" Mode="" Description="Bitwarden master password" Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Dashboard token" Target="VAULTBUDDY_DASHBOARD_TOKEN" Default="" Mode="" Description="If set, the dashboard requires this password (any username)" Type="Variable" Display="always" Required="false" Mask="true"/>
+</Container>
