@@ -41,7 +41,7 @@ Source: "{#Payload}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs cr
 
 [Registry]
 ; Append this install to the user PATH. uninsneveruninstall avoids restoring a stale PATH snapshot.
-Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Check: NeedsAddPath('{app}'); Flags: preservestringtype uninsneveruninstall
+Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Check: NeedsAddPath('{app}'); Flags: uninsneveruninstall
 
 [Code]
 function NeedsAddPath(Param: string): Boolean;
